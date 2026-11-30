@@ -189,15 +189,15 @@ export function buildCheck(state, g, group, now, remindMin) {
     if (isEmergency(ns)) {
       if (!isEmergency(os)) ch.emergency.push(dm);
     } else if (ns === WAITING) {
-      if (os === APPLIES) ch.other.push(`<b>Графік на ${title}, ${dm} скасовано</b>\nОчікується новий.`);
+      if (os === APPLIES) ch.other.push(`<b>Графік на ${title}, ${dm}, скасовано</b>\nОчікується новий.`);
       else if (isEmergency(os))
-        ch.other.push(`<b>Аварійні відключення завершено</b>\nГрафік на ${title}, ${dm} ще не опубліковано.`);
+        ch.other.push(`<b>Аварійні відключення завершено</b>\nГрафік на ${title}, ${dm}, ще не опубліковано.`);
     } else if (ns === APPLIES) {
       if (isEmergency(os)) ch.ended.push(fmtDay(day, title, group, h));
       else if (os !== APPLIES) ch.fresh.push(fmtDay(day, title, group, h));
       else if (JSON.stringify(old.outages) !== JSON.stringify(day.outages))
         ch.other.push(
-          fmtDay(day, title, group, h, `Графік на ${title}, ${dm} змінився`) +
+          fmtDay(day, title, group, h, `Графік на ${title}, ${dm}, змінився`) +
             "\n\nБуло без світла: " + (old.outages.length
               ? old.outages.map(([a, b]) => `${hhmm(a)} – ${hhmm(b)}`).join(", ")
               : "жодного разу"),

@@ -116,13 +116,22 @@ async function check(env) {
       active.stale = `Yasno віддає застарілі дані: графік на ${dataDay} замість сьогоднішнього.`;
 
     const state = (await env.KV.get("state", "json")) || {};
+    // Yasno's CDN sometimes serves an older cached copy for a while after an update;
+    // processing it would flip the schedule back and forth in the chat
+    const upd = Date.parse(g.updatedOn), seen = Date.parse(state.updatedOn);
+    if (upd < seen) {
+      console.log(`stale Yasno response skipped: ${g.updatedOn} < ${state.updatedOn}`);
+      throw Object.assign(new Error("skip"), { skip: true });
+    }
     const res = buildCheck(state, g, env.GROUP, now, Number(env.REMIND_MINUTES ?? 30));
+    res.state.updatedOn = upd >= (seen || 0) ? g.updatedOn : state.updatedOn;
     for (const m of res.messages) await send(env, env.CHAT_ID, m);
     if (res.messages.length) h.tgFail = null;
     if (changed(res.state, state)) await env.KV.put("state", JSON.stringify(res.state));
     h.yasnoFail = null;
   } catch (e) {
-    if (e.kind === "telegram") recordTg(h, e, now);
+    if (e.skip) h.yasnoFail = null;
+    else if (e.kind === "telegram") recordTg(h, e, now);
     else {
       const kind = e.kind || "code"; // no kind: a bug in our code on unexpected data
       if (h.yasnoFail?.kind !== kind) h.yasnoFail = { kind, since: now };
